@@ -129,7 +129,7 @@ work:
     date_start: 2018-10-22
     date_end: 2024-06-21
     summary: |
-      Managed advanced engineering tasks with focus on natural resource survey and evaluation, IT support, and led geography information initiatives including data analysis, database construction, mapping, and GIS training.
+      Managed advanced engineering tasks with focus on natural resource survey and evaluation, IT support, and led geographic information initiatives including data analysis, database construction, mapping, and GIS training.
 
       Conducted a comprehensive study on the evaluation method for state-owned agricultural land use rights.
 
