@@ -18,7 +18,7 @@ education:
     map:
       coordinates: [35.9517, -83.9327]
       location: { en: 'Knoxville, Tennessee, USA', zh: 美国田纳西州诺克斯维尔 }
-      color: '#f97316'
+      color: '#FF8200'
       label: right
 
   - degree: { en: MSc in Urban Informatics and Smart Cities, zh: 城市信息学及智慧城市 · 理学硕士 }
@@ -29,7 +29,7 @@ education:
     map:
       coordinates: [22.3045, 114.1797]
       location: { en: 'Hong Kong, China', zh: 中国香港 }
-      color: '#2563eb'
+      color: '#A02337'
       label: bottom
     summary:
       en:  |-
@@ -47,7 +47,7 @@ education:
     map:
       coordinates: [30.4762, 114.3524]
       location: { en: 'Wuhan, China', zh: 中国武汉 }
-      color: '#16a34a'
+      color: '#007032'
       label: top
     summary:
       en: |-
@@ -154,6 +154,11 @@ work:
     url: https://www.realhom.com/
     logo: /logos/realhom.svg
     period: { start: 2018-10, end: 2024-06 }
+    map:
+      coordinates: [30.57771365518421, 114.31781944785688]
+      location: { en: 'Wuhan, China', zh: 中国武汉 }
+      color: '#004899'
+      label: left
     summary:
       en: |-
         Managed advanced engineering tasks with focus on natural resource survey and evaluation, 
