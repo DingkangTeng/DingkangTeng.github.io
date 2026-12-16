@@ -71,6 +71,14 @@ export default defineNuxtConfig({
     }
   },
 
+  typescript: {
+    // modules/ 下的本地模块运行在 Node 里（用到 node:fs、node:path），
+    // 类型检查时要加载 @types/node；Nuxt 生成的 tsconfig 默认 types: []，不会自动带上。
+    nodeTsConfig: {
+      compilerOptions: { types: ['node'] }
+    }
+  },
+
   eslint: {
     config: {
       stylistic: {
