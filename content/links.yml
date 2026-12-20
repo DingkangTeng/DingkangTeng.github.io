@@ -22,3 +22,10 @@ links:
     description:
       en: Open data on the electric vehicle market, policy and charging infrastructure worldwide
       zh: 全球电动汽车市场、政策与充电基础设施的开放数据平台
+  
+  - name: Furry Geography Network
+    url: https://furrygeography.github.io/
+    icon: https://furrygeography.github.io/favicon.ico
+    description:
+      en: Connecting furry geographers through exchange and collaboration
+      zh: 连接毛茸茸的地理学者

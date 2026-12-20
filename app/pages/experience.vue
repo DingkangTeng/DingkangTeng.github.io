@@ -118,10 +118,40 @@ const expanded = reactive<Record<string, boolean>>({})
 const newestFirst = <T extends { date: string }>(items: T[] | undefined) =>
   [...(items ?? [])].sort((a, b) => String(b.date).localeCompare(String(a.date)))
 
+/**
+ * 资格证书（一行一条）、获奖情况（两列卡片）。
+ * 设置了 rows 的分区折叠起来：先显示 rows 行，其余放在"显示全部"下面。
+ */
 const honors = computed(() => [
-  { key: 'qualifications', title: t('experience.qualifications'), eyebrow: t('experience.eyebrow.qualifications'), icon: 'i-lucide-badge-check', items: newestFirst(experience.value?.qualifications) },
-  { key: 'awards', title: t('experience.awards'), eyebrow: t('experience.eyebrow.awards'), icon: 'i-lucide-award', items: newestFirst(experience.value?.awards) }
-].filter(section => section.items.length))
+  {
+    key: 'qualifications',
+    title: t('experience.qualifications'),
+    eyebrow: t('experience.eyebrow.qualifications'),
+    icon: 'i-lucide-badge-check',
+    items: newestFirst(experience.value?.qualifications),
+    card: false,
+    columns: 1,
+    rows: undefined as number | undefined
+  },
+  {
+    key: 'awards',
+    title: t('experience.awards'),
+    eyebrow: t('experience.eyebrow.awards'),
+    icon: 'i-lucide-award',
+    items: newestFirst(experience.value?.awards.items),
+    card: true,
+    columns: 2,
+    rows: experience.value?.awards.rows
+  }
+]
+  .filter(section => section.items.length)
+  .map((section) => {
+    const limit = section.rows ? section.rows * section.columns : section.items.length
+    return { ...section, visible: section.items.slice(0, limit), more: section.items.slice(limit) }
+  }))
+
+/** 各分区"显示全部"的展开状态 */
+const honorsOpen = reactive<Record<string, boolean>>({})
 
 /** 右侧目录：跳到各个小标题（只列出有内容的部分） */
 const tocLinks = computed(() => [
@@ -280,15 +310,47 @@ useSeoMeta({
             :title="section.title"
           />
           <!-- 获奖情况：两列卡片；资格证书：一行一条 -->
-          <ul :class="section.key === 'awards' ? 'grid gap-4 sm:grid-cols-2' : 'flex flex-col gap-6'">
+          <ul :class="section.card ? 'grid gap-4 sm:grid-cols-2' : 'flex flex-col gap-6'">
             <HonorItem
-              v-for="(item, index) in section.items"
+              v-for="(item, index) in section.visible"
               :key="index"
               :item="item"
               :icon="section.icon"
-              :card="section.key === 'awards'"
+              :card="section.card"
             />
           </ul>
+
+          <!-- 超出 rows 的部分：默认收起，内容仍在页面里（unmount-on-hide=false），搜索引擎可以读到 -->
+          <template v-if="section.more.length">
+            <UCollapsible
+              v-model:open="honorsOpen[section.key]"
+              :unmount-on-hide="false"
+            >
+              <template #content>
+                <ul :class="section.card ? 'grid gap-4 pt-4 sm:grid-cols-2' : 'flex flex-col gap-6 pt-6'">
+                  <HonorItem
+                    v-for="(item, index) in section.more"
+                    :key="index"
+                    :item="item"
+                    :icon="section.icon"
+                    :card="section.card"
+                  />
+                </ul>
+              </template>
+            </UCollapsible>
+            <UButton
+              :label="honorsOpen[section.key] ? t('experience.showLess') : t('experience.showAll', { count: section.items.length })"
+              trailing-icon="i-lucide-chevron-down"
+              color="neutral"
+              variant="outline"
+              size="sm"
+              class="group mt-4"
+              :aria-expanded="!!honorsOpen[section.key]"
+              :data-state="honorsOpen[section.key] ? 'open' : 'closed'"
+              :ui="{ trailingIcon: 'transition-transform duration-200 group-data-[state=open]:rotate-180' }"
+              @click="honorsOpen[section.key] = !honorsOpen[section.key]"
+            />
+          </template>
         </section>
 
         <div class="grid gap-10 md:grid-cols-2">

@@ -66,6 +66,8 @@ const awardSchema = () => z.object({
   issuerUrl: z.string().optional(),
   date: z.string(),
   url: z.string().optional(),
+  /** 可选的 logo（放在 public/logos/ 下，如 /logos/hzau.svg）；不写就显示默认图标 */
+  logo: z.string().optional(),
   /** Markdown */
   summary: localizedText().optional()
 })
@@ -164,7 +166,11 @@ export default defineContentConfig({
           items: z.array(localizedText())
         })),
         qualifications: z.array(awardSchema()),
-        awards: z.array(awardSchema()),
+        awards: z.object({
+          /** 折叠时显示几行（两列卡片，一行两条），其余点"显示全部"展开；不写就全部显示 */
+          rows: z.number().int().positive().optional(),
+          items: z.array(awardSchema())
+        }),
         languages: z.array(z.object({
           name: localizedText(),
           percent: z.number()

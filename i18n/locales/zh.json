@@ -43,6 +43,8 @@
     "languages": "语言能力",
     "showDetails": "展开详细介绍",
     "hideDetails": "收起",
+    "showAll": "显示全部 {count} 项",
+    "showLess": "收起",
     "eyebrow": {
       "education": "Education",
       "work": "Experience",

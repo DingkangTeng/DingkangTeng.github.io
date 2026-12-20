@@ -106,6 +106,17 @@ export default defineNuxtConfig({
     detectBrowserLanguage: false
   },
 
+  icon: {
+    // GitHub Pages 是纯静态托管，没有 /api/_nuxt_icon 接口：站内跳转时，没打包进浏览器端的图标会请求失败（404）、显示成空白。
+    // 所以扫描组件和内容文件里用到的图标，全部打包进浏览器端（Nuxt UI 默认只打包它自己的图标和 app.config.ts 里的）。
+    // 新增图标写成完整的名字（如 i-lucide-map），不要用代码拼接，否则扫描不到。
+    clientBundle: {
+      scan: {
+        globInclude: ['app/**/*.vue', 'content/**/*.{md,yml,yaml}']
+      }
+    }
+  },
+
   ogImage: {
     zeroRuntime: true
   },

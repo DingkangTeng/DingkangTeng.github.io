@@ -8,6 +8,8 @@ interface Honor {
   issuerUrl?: string | null
   date: string
   url?: string | null
+  /** 可选的 logo，不写就显示 icon */
+  logo?: string | null
   summary?: LocalizedText | null
 }
 
@@ -19,17 +21,18 @@ defineProps<{
 
 const { lt, language } = useLocalized()
 const resolveLink = useResolveLink()
+const assetUrl = useAssetUrl()
 </script>
 
 <template>
   <li :class="card ? 'flex flex-col rounded-lg border border-default bg-default p-5' : 'flex gap-4'">
     <div :class="card ? 'mb-4 flex items-start justify-between gap-3' : 'shrink-0'">
-      <div class="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-        <UIcon
-          :name="icon"
-          class="size-5"
-        />
-      </div>
+      <LogoTile
+        :src="assetUrl(item.logo ?? undefined)"
+        :alt="lt(item.issuer)"
+        :icon="icon"
+        size="sm"
+      />
       <span
         v-if="card"
         class="text-sm text-muted"

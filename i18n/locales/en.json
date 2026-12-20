@@ -43,6 +43,8 @@
     "languages": "Languages",
     "showDetails": "Show details",
     "hideDetails": "Hide details",
+    "showAll": "Show all {count}",
+    "showLess": "Show less",
     "eyebrow": {
       "education": "Academic",
       "work": "Career",
