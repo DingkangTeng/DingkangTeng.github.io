@@ -34,10 +34,12 @@
   },
   "experience": {
     "title": "Experience",
-    "description": "Education, work, qualifications and awards.",
+    "description": "Education, work, academic service, qualifications and awards.",
     "education": "Education",
     "work": "Work",
     "skills": "Skills",
+    "service": "Academic Service",
+    "reviewCount": "{n} review | {n} reviews",
     "qualifications": "Qualifications",
     "awards": "Awards",
     "languages": "Languages",
@@ -48,6 +50,7 @@
     "eyebrow": {
       "education": "Academic",
       "work": "Career",
+      "service": "Community",
       "qualifications": "Credentials",
       "awards": "Recognition",
       "skills": "Toolbox",

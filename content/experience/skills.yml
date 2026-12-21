@@ -1,0 +1,15 @@
+# 技能（Experience 页面）：按组列出，每组一行标签。
+# 文本字段可以直接写字符串（所有语言共用），也可以写 { en, zh }。
+
+items:
+  - group: { en: Technical Skills, zh: 技能 }
+    items:
+      - ArcGIS & QGIS
+      - { en: Machine Learning & Big Data, zh: 机器学习和大数据 }
+      - { en: Cloud Computing (AWS/GCP), zh: 云计算（AWS/GCP） }
+  - group: { en: Programming Languages, zh: 编程语言 }
+    items:
+      - Python
+      - SQL
+      - HTML & PHP & JavaScript
+      - Java & C/C++

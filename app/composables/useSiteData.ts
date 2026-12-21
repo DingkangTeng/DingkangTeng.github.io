@@ -3,6 +3,34 @@ export function useProfile() {
   return useAsyncData('profile', () => queryCollection('profile').first())
 }
 
+/**
+ * 履历：content/experience/ 下的各个文件，合在一起返回。
+ * 列表直接是数组；资格证书、获奖情况是 { rows, items }（rows 不写就全部显示）。
+ */
+export function useExperience() {
+  return useAsyncData('experience', async () => {
+    const [education, work, service, qualifications, awards, skills, languages] = await Promise.all([
+      queryCollection('education').first(),
+      queryCollection('work').first(),
+      queryCollection('service').first(),
+      queryCollection('qualifications').first(),
+      queryCollection('awards').first(),
+      queryCollection('skills').first(),
+      queryCollection('languages').first()
+    ])
+    return {
+      education: education?.items ?? [],
+      work: work?.items ?? [],
+      /** 学术服务：各类别，每类 { title, icon?, rows?, items } */
+      service: service?.items ?? [],
+      qualifications: { rows: qualifications?.rows ?? undefined, items: qualifications?.items ?? [] },
+      awards: { rows: awards?.rows ?? undefined, items: awards?.items ?? [] },
+      skills: skills?.items ?? [],
+      languages: languages?.items ?? []
+    }
+  })
+}
+
 /** content/collaborators.yml，返回 { id: { name, link? } } */
 export function useCollaborators() {
   return useAsyncData('collaborators', () => queryCollection('collaborators').first(), {

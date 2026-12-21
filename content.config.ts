@@ -72,6 +72,65 @@ const awardSchema = () => z.object({
   summary: localizedText().optional()
 })
 
+/** 学术服务的一条：一本期刊、一个会议或一个机构 */
+const serviceEntrySchema = () => z.object({
+  name: localizedText(),
+  /** 第二行（可选），如出版社；有 count 时后面接审稿篇数 */
+  detail: localizedText().optional(),
+  url: z.string().optional(),
+  /** 可选的 logo（放在 public/logos/ 下）；不写就显示这一类的图标 */
+  logo: z.string().optional(),
+  /**
+   * 按年份显示（服务可能不连续）：end 不写或和 start 相同 → 只显示一个年份；
+   * 不同 → 显示区间；end 写 present → "至今"（如仍在担任的编委）
+   */
+  period: z.object({
+    start: z.string(),
+    end: z.string().optional()
+  }),
+  /** 审稿篇数（可选） */
+  count: z.number().int().positive().optional(),
+  /** Markdown */
+  summary: localizedText().optional()
+})
+
+/** 学术服务的一类（期刊审稿、会议审稿、担任主席……），标题下面列出各条 */
+const serviceCategorySchema = () => z.object({
+  title: localizedText(),
+  /** 这一类的图标（Iconify 名，如 i-lucide-mic），条目没写 logo 时显示；不写用审稿图标 */
+  icon: z.string().optional(),
+  /** 这一类折叠时显示几条，其余点"显示全部"展开；不写就全部显示 */
+  rows: z.number().int().positive().optional(),
+  items: z.array(serviceEntrySchema())
+})
+
+/** 可折叠的列表：rows 是折叠时显示几行，其余点"显示全部"展开；不写就全部显示 */
+const rowsSchema = () => z.number().int().positive().optional()
+
+const educationSchema = () => z.object({
+  degree: localizedText(),
+  institution: localizedText(),
+  url: z.string().optional(),
+  logo: z.string().optional(),
+  period: periodSchema(),
+  /** Markdown */
+  summary: localizedText().optional(),
+  /** 首页地图上的点 */
+  map: mapPointSchema().optional()
+})
+
+const workSchema = () => z.object({
+  position: localizedText(),
+  organization: localizedText(),
+  url: z.string().optional(),
+  logo: z.string().optional(),
+  period: periodSchema(),
+  /** Markdown */
+  summary: localizedText().optional(),
+  /** 首页地图上的点 */
+  map: mapPointSchema().optional()
+})
+
 export default defineContentConfig({
   collections: {
     /** 个人资料：content/profile.yml */
@@ -134,44 +193,51 @@ export default defineContentConfig({
       })
     }),
 
-    /** 履历：content/experience.yml */
-    experience: defineCollection({
+    /**
+     * 履历：content/experience/ 下每个部分一个文件，在 /experience 一个页面里显示。
+     * 页面通过 useExperience() 一次读取全部。
+     */
+    education: defineCollection({
       type: 'data',
-      source: 'experience.yml',
+      source: 'experience/education.yml',
+      schema: z.object({ items: z.array(educationSchema()) })
+    }),
+    work: defineCollection({
+      type: 'data',
+      source: 'experience/work.yml',
+      schema: z.object({ items: z.array(workSchema()) })
+    }),
+    service: defineCollection({
+      type: 'data',
+      source: 'experience/service.yml',
+      schema: z.object({ items: z.array(serviceCategorySchema()) })
+    }),
+    qualifications: defineCollection({
+      type: 'data',
+      source: 'experience/qualifications.yml',
+      schema: z.object({ rows: rowsSchema(), items: z.array(awardSchema()) })
+    }),
+    awards: defineCollection({
+      type: 'data',
+      source: 'experience/awards.yml',
+      /** rows：两列卡片，一行两条 */
+      schema: z.object({ rows: rowsSchema(), items: z.array(awardSchema()) })
+    }),
+    skills: defineCollection({
+      type: 'data',
+      source: 'experience/skills.yml',
       schema: z.object({
-        education: z.array(z.object({
-          degree: localizedText(),
-          institution: localizedText(),
-          url: z.string().optional(),
-          logo: z.string().optional(),
-          period: periodSchema(),
-          /** Markdown */
-          summary: localizedText().optional(),
-          /** 首页地图上的点 */
-          map: mapPointSchema().optional()
-        })),
-        work: z.array(z.object({
-          position: localizedText(),
-          organization: localizedText(),
-          url: z.string().optional(),
-          logo: z.string().optional(),
-          period: periodSchema(),
-          /** Markdown */
-          summary: localizedText().optional(),
-          /** 首页地图上的点 */
-          map: mapPointSchema().optional()
-        })),
-        skills: z.array(z.object({
+        items: z.array(z.object({
           group: localizedText(),
           items: z.array(localizedText())
-        })),
-        qualifications: z.array(awardSchema()),
-        awards: z.object({
-          /** 折叠时显示几行（两列卡片，一行两条），其余点"显示全部"展开；不写就全部显示 */
-          rows: z.number().int().positive().optional(),
-          items: z.array(awardSchema())
-        }),
-        languages: z.array(z.object({
+        }))
+      })
+    }),
+    languages: defineCollection({
+      type: 'data',
+      source: 'experience/languages.yml',
+      schema: z.object({
+        items: z.array(z.object({
           name: localizedText(),
           percent: z.number()
         }))

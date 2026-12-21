@@ -6,7 +6,7 @@ const resolveLink = useResolveLink()
 const assetUrl = useAssetUrl()
 
 const { data: profile } = await useProfile()
-const { data: experience } = await useAsyncData('experience', () => queryCollection('experience').first())
+const { data: experience } = await useExperience()
 const { data: publications } = await usePublicationList(5)
 
 const cv = computed(() => lt(profile.value?.cv))

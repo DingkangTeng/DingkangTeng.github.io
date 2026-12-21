@@ -1,19 +1,9 @@
 <script setup lang="ts">
 /**
- * 一条资格证书或奖项。card 为 true 时显示成卡片（获奖情况两列排列），否则是一行（图标在左）。
+ * 一条资格证书、奖项或学术服务。card 为 true 时显示成卡片（获奖情况两列排列），否则是一行（图标在左）。
+ * 时间：有 when 就显示 when（如学术服务的年份），否则显示 date（到月）。
  */
-interface Honor {
-  title: LocalizedText
-  issuer: LocalizedText
-  issuerUrl?: string | null
-  date: string
-  url?: string | null
-  /** 可选的 logo，不写就显示 icon */
-  logo?: string | null
-  summary?: LocalizedText | null
-}
-
-defineProps<{
+const props = defineProps<{
   item: Honor
   icon: string
   card?: boolean
@@ -22,6 +12,8 @@ defineProps<{
 const { lt, language } = useLocalized()
 const resolveLink = useResolveLink()
 const assetUrl = useAssetUrl()
+
+const when = computed(() => props.item.when ?? formatDate(props.item.date, language.value, 'month'))
 </script>
 
 <template>
@@ -29,14 +21,14 @@ const assetUrl = useAssetUrl()
     <div :class="card ? 'mb-4 flex items-start justify-between gap-3' : 'shrink-0'">
       <LogoTile
         :src="assetUrl(item.logo ?? undefined)"
-        :alt="lt(item.issuer)"
+        :alt="lt(item.issuer) || lt(item.title)"
         :icon="icon"
         size="sm"
       />
       <span
         v-if="card"
         class="text-sm text-muted"
-      >{{ formatDate(item.date, language, 'month') }}</span>
+      >{{ when }}</span>
     </div>
 
     <div class="min-w-0 flex-1">
@@ -55,9 +47,12 @@ const assetUrl = useAssetUrl()
         <span
           v-if="!card"
           class="text-sm text-muted"
-        >{{ formatDate(item.date, language, 'month') }}</span>
+        >{{ when }}</span>
       </div>
-      <p class="mt-0.5 text-sm text-toned">
+      <p
+        v-if="lt(item.issuer)"
+        class="mt-0.5 text-sm text-toned"
+      >
         <ULink
           v-if="item.issuerUrl"
           v-bind="resolveLink(item.issuerUrl)"

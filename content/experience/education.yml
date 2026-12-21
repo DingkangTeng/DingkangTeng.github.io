@@ -1,0 +1,59 @@
+# 教育背景（Experience 页面，首页也会显示）。页面上的顺序就是这里的顺序。
+# 文本字段可以直接写字符串（所有语言共用），也可以写 { en, zh }。summary 是 Markdown。
+# 分行写 { en, zh } 时，en、zh 要比字段名多缩进两格，否则这个字段读不到（页面上会空着）：
+#   - degree:
+#       en: PhD in Geography
+#       zh: 地理学博士
+# 日期写成 2026、2026-08 或 2026-08-15；period.end 不写表示"至今"。
+# logo 放在 public/logos/ 下。
+# 写了 map 的经历会显示在首页"我的地理足迹"地图上。
+# 同一学校、上下相邻的几条会合并成一组（一个 logo + 学校名，下面列出各个学位），
+# 所以同一学校的 institution 要写得完全一样。
+
+items:
+  - degree: { en: PhD in Geography, zh: 地理学博士 }
+    institution: { en: 'University of Tennessee, Knoxville', zh: 田纳西大学诺克斯维尔分校 }
+    url: https://geography.utk.edu/
+    logo: /logos/utk.svg
+    period: { start: 2026-08 }
+    map:
+      coordinates: [35.9517, -83.9327]
+      location: { en: 'Knoxville, Tennessee, USA', zh: 美国田纳西州诺克斯维尔 }
+      color: '#FF8200'
+      label: right
+
+  - degree: { en: MSc in Urban Informatics and Smart Cities, zh: 城市信息学及智慧城市 · 理学硕士 }
+    institution: { en: Hong Kong Polytechnic University, zh: 香港理工大学 }
+    url: https://www.polyu.edu.hk/lsgs/
+    logo: /logos/polyu.svg
+    period: { start: 2024-09, end: 2026-07 }
+    map:
+      coordinates: [22.3045, 114.1797]
+      location: { en: 'Hong Kong, China', zh: 中国香港 }
+      color: '#A02337'
+      label: bottom
+    summary:
+      en:  |-
+        Dissertation on _Assessing Resilience of Electric Vehicle Charging Stations Under Flooding Condition: 
+        A Global Perspective_. Supervised by Prof. Tony Chengxiang ZHUGE.
+      zh:  |-
+        论文题目：_《Assessing Resilience of Electric Vehicle Charging Stations Under Flooding Condition: 
+        A Global Perspective》_，导师：诸葛承祥教授。
+
+  - degree: { en: B.A. in Land Resource Management, zh: 土地资源管理 · 管理学学士 }
+    institution: { en: Huazhong Agricultural University, zh: 华中农业大学 }
+    url: https://en.hzau.edu.cn/
+    logo: /logos/hzau.svg
+    period: { start: 2015-09, end: 2019-06 }
+    map:
+      coordinates: [30.4762, 114.3524]
+      location: { en: 'Wuhan, China', zh: 中国武汉 }
+      color: '#007032'
+      label: top
+    summary:
+      en: |-
+        Thesis on _Research on the Distribution and 
+        Reconstruction of Land Value-added Income of Collective Operational Construction Land_. 
+        Supervised by Prof. Anlu Zhang.
+      zh: |-
+        论文题目：_《集体经营性建设用地土地增值收益分配问题及重构研究》_，导师：张安录教授。

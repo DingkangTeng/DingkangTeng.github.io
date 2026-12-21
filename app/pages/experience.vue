@@ -3,7 +3,7 @@ const { t } = useI18n()
 const { lt, language } = useLocalized()
 const assetUrl = useAssetUrl()
 
-const { data: experience } = await useAsyncData('experience', () => queryCollection('experience').first())
+const { data: experience } = await useExperience()
 
 interface Period {
   start: string
@@ -114,24 +114,53 @@ const timelines = computed(() => [
 /** 各条经历的展开状态 */
 const expanded = reactive<Record<string, boolean>>({})
 
+/**
+ * 学术服务：按类别分组（目前只有期刊审稿），每类一个小标题 + 一行一条的列表。
+ * 时间按年份：end 不写或和 start 相同 → 一个年份；不同 → 区间；end 写 present → "至今"。
+ * 同一类里按最近一次的年份排序，最新的在前；年份相同时开始得晚的在前。
+ */
+const serviceYears = (start: string, end: string) =>
+  formatPeriod({ start, end: end === 'present' ? undefined : end }, language.value, t('common.present'), 'year')
+
+const service = computed(() => (experience.value?.service ?? [])
+  .map((category, index) => ({
+    key: `service-${index}`,
+    title: lt(category.title),
+    icon: category.icon || 'i-lucide-file-pen-line',
+    rows: category.rows ?? undefined,
+    items: category.items
+      .map((item) => {
+        const start = String(item.period.start)
+        const end = item.period.end ? String(item.period.end).toLowerCase() : start
+        return { item, start, end, latest: end === 'present' ? '9999' : end }
+      })
+      .sort((a, b) => b.latest.localeCompare(a.latest) || b.start.localeCompare(a.start))
+      .map(({ item, start, end }): Honor => ({
+        title: item.name,
+        issuer: [lt(item.detail), item.count ? t('experience.reviewCount', item.count) : ''].filter(Boolean).join(' · '),
+        url: item.url,
+        logo: item.logo,
+        date: start,
+        when: serviceYears(start, end),
+        summary: item.summary
+      }))
+  }))
+  .filter(category => category.items.length))
+
 /** 资格证书、获奖情况：按日期倒序，最新的在前 */
 const newestFirst = <T extends { date: string }>(items: T[] | undefined) =>
   [...(items ?? [])].sort((a, b) => String(b.date).localeCompare(String(a.date)))
 
-/**
- * 资格证书（一行一条）、获奖情况（两列卡片）。
- * 设置了 rows 的分区折叠起来：先显示 rows 行，其余放在"显示全部"下面。
- */
+/** 资格证书（一行一条）、获奖情况（两列卡片）；设置了 rows 的折叠起来 */
 const honors = computed(() => [
   {
     key: 'qualifications',
     title: t('experience.qualifications'),
     eyebrow: t('experience.eyebrow.qualifications'),
     icon: 'i-lucide-badge-check',
-    items: newestFirst(experience.value?.qualifications),
+    items: newestFirst(experience.value?.qualifications.items),
     card: false,
-    columns: 1,
-    rows: undefined as number | undefined
+    rows: experience.value?.qualifications.rows
   },
   {
     key: 'awards',
@@ -140,22 +169,14 @@ const honors = computed(() => [
     icon: 'i-lucide-award',
     items: newestFirst(experience.value?.awards.items),
     card: true,
-    columns: 2,
     rows: experience.value?.awards.rows
   }
-]
-  .filter(section => section.items.length)
-  .map((section) => {
-    const limit = section.rows ? section.rows * section.columns : section.items.length
-    return { ...section, visible: section.items.slice(0, limit), more: section.items.slice(limit) }
-  }))
-
-/** 各分区"显示全部"的展开状态 */
-const honorsOpen = reactive<Record<string, boolean>>({})
+].filter(section => section.items.length))
 
 /** 右侧目录：跳到各个小标题（只列出有内容的部分） */
 const tocLinks = computed(() => [
   ...timelines.value.map(section => ({ id: section.key, text: section.title, depth: 2 })),
+  ...(service.value.length ? [{ id: 'service', text: t('experience.service'), depth: 2 }] : []),
   ...honors.value.map(section => ({ id: section.key, text: section.title, depth: 2 })),
   ...(experience.value?.skills.length ? [{ id: 'skills', text: t('experience.skills'), depth: 2 }] : []),
   ...(experience.value?.languages.length ? [{ id: 'languages', text: t('experience.languages'), depth: 2 }] : [])
@@ -300,6 +321,31 @@ useSeoMeta({
           </ol>
         </section>
 
+        <!-- 学术服务：每一类一个小标题（如 Journal Reviewer），下面一行一条 -->
+        <section v-if="service.length">
+          <SectionHeading
+            id="service"
+            :eyebrow="t('experience.eyebrow.service')"
+            :title="t('experience.service')"
+          />
+          <div class="flex flex-col gap-10">
+            <div
+              v-for="category in service"
+              :key="category.key"
+            >
+              <h3 class="mb-5 text-lg font-semibold text-highlighted">
+                {{ category.title }}
+              </h3>
+              <HonorList
+                :items="category.items"
+                :icon="category.icon"
+                :rows="category.rows"
+              />
+            </div>
+          </div>
+        </section>
+
+        <!-- 获奖情况：两列卡片；资格证书：一行一条 -->
         <section
           v-for="section in honors"
           :key="section.key"
@@ -309,48 +355,12 @@ useSeoMeta({
             :eyebrow="section.eyebrow"
             :title="section.title"
           />
-          <!-- 获奖情况：两列卡片；资格证书：一行一条 -->
-          <ul :class="section.card ? 'grid gap-4 sm:grid-cols-2' : 'flex flex-col gap-6'">
-            <HonorItem
-              v-for="(item, index) in section.visible"
-              :key="index"
-              :item="item"
-              :icon="section.icon"
-              :card="section.card"
-            />
-          </ul>
-
-          <!-- 超出 rows 的部分：默认收起，内容仍在页面里（unmount-on-hide=false），搜索引擎可以读到 -->
-          <template v-if="section.more.length">
-            <UCollapsible
-              v-model:open="honorsOpen[section.key]"
-              :unmount-on-hide="false"
-            >
-              <template #content>
-                <ul :class="section.card ? 'grid gap-4 pt-4 sm:grid-cols-2' : 'flex flex-col gap-6 pt-6'">
-                  <HonorItem
-                    v-for="(item, index) in section.more"
-                    :key="index"
-                    :item="item"
-                    :icon="section.icon"
-                    :card="section.card"
-                  />
-                </ul>
-              </template>
-            </UCollapsible>
-            <UButton
-              :label="honorsOpen[section.key] ? t('experience.showLess') : t('experience.showAll', { count: section.items.length })"
-              trailing-icon="i-lucide-chevron-down"
-              color="neutral"
-              variant="outline"
-              size="sm"
-              class="group mt-4"
-              :aria-expanded="!!honorsOpen[section.key]"
-              :data-state="honorsOpen[section.key] ? 'open' : 'closed'"
-              :ui="{ trailingIcon: 'transition-transform duration-200 group-data-[state=open]:rotate-180' }"
-              @click="honorsOpen[section.key] = !honorsOpen[section.key]"
-            />
-          </template>
+          <HonorList
+            :items="section.items"
+            :icon="section.icon"
+            :card="section.card"
+            :rows="section.rows"
+          />
         </section>
 
         <div class="grid gap-10 md:grid-cols-2">

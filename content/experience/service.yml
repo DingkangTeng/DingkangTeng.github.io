@@ -1,0 +1,35 @@
+# 学术服务（Experience 页面）：手动更新。按类别分组，每类一个小标题，下面列出各条。
+# 以后有其他类别（会议审稿、担任分会场主席、编委……），在 items 下照着加一类即可。
+#
+# 每一类：
+#   title   小标题，如 Journal Reviewer
+#   icon    图标（可选，Iconify 名，如 i-lucide-mic，到 https://icones.js.org 找），条目没写 logo 时显示；不写用审稿图标
+#   rows    折叠时显示几条，其余点"显示全部"展开（可选）；不写就全部显示、不折叠
+#   items   各条
+#
+# 每一条（一本期刊、一个会议或一个机构）：
+#   name     名称
+#   detail   第二行（可选），如出版社；写了 count 时后面接"审稿 N 篇"
+#   url      主页（可选），名称会变成链接
+#   logo     logo（可选，放在 public/logos/ 下），不写就显示这一类的图标
+#   period   按年份显示（服务可能不连续）：
+#              { start: 2026 }              → 2026
+#              { start: 2026, end: 2026 }   → 2026
+#              { start: 2026, end: 2028 }   → 2026 – 2028
+#              { start: 2026, end: present } → 2026 – 至今（仍在担任的，如编委）
+#   count    审稿篇数（可选）
+#   summary  补充说明（可选，Markdown）
+#
+# 同一类里按最近一次的年份排序，最新的在前（年份相同时，开始得晚的在前）。
+# 文本字段可以直接写字符串（所有语言共用），也可以写 { en, zh }。
+
+items:
+  - title: { en: Journal Reviewer, zh: 期刊审稿人 }
+    rows: 3
+    items:
+      - name: 'Transportation Research Part A: Policy and Practice'
+        detail: Elsevier
+        url: https://www.sciencedirect.com/journal/transportation-research-part-a-policy-and-practice
+        logo: /logos/journals/elsevier.svg
+        period: { start: 2026 }
+        count: 3

@@ -42,7 +42,7 @@ export default defineAppConfig({
      */
     citation: { zh: 'gb7714' } as Record<string, 'apa' | 'gb7714'>,
     /**
-     * 首页"我的地理足迹"地图（地图上的点写在 content/experience.yml 各条经历的 map 里）。
+     * 首页"我的地理足迹"地图（地图上的点写在 content/experience/education.yml、work.yml 各条经历的 map 里）。
      * provider：每种语言用哪种底图，没写的语言用 auto。
      * - auto：按访客 IP 判断，中国大陆用中科星图，其他地区用 OpenStreetMap / Esri 卫星图
      *   （会向 ipwho.is 查询访客所在国家，2.5 秒内没有结果就用 OpenStreetMap）
