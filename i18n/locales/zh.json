@@ -64,6 +64,14 @@
     "featured": "代表作",
     "abstract": "摘要",
     "back": "全部成果",
+    "citations": {
+      "title": "总被引次数",
+      "hIndex": "h 指数",
+      "i10Index": "i10 指数",
+      "source": "数据来自 {source}",
+      "updated": "更新于 {date}",
+      "citedBy": "被引 {n} 次"
+    },
     "types": {
       "journal": "期刊论文",
       "conference": "会议论文",

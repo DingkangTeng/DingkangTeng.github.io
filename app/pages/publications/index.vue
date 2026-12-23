@@ -6,6 +6,11 @@ const { t } = useI18n()
 /** 论文 + 写了 publication 的项目 */
 const { data: publications } = await usePublicationList()
 
+/** 被引次数（OpenAlex）：只有写了 doi 的成果查得到 */
+const { data: citations } = await useCitations(() =>
+  (publications.value ?? []).flatMap(p => p.doi ? [p.doi] : [])
+)
+
 /** ?tag=electric-vehicle：只显示带这个标签的成果，再叠加下面的分类筛选 */
 const activeTag = useTagFilter()
 const tagged = computed(() => (publications.value ?? []).filter(p =>
@@ -65,6 +70,11 @@ useSeoMeta({
       />
 
       <UPageBody>
+        <CitationCard
+          :citations="citations"
+          class="mb-6 lg:hidden"
+        />
+
         <TagFilterNotice
           v-if="activeTag"
           :tag="activeTag"
@@ -93,11 +103,19 @@ useSeoMeta({
               v-for="publication in group.items"
               :key="publication.id"
               :publication="publication"
+              :cited="publication.doi ? citations?.works[normalizeDoi(publication.doi)] : undefined"
               class="py-5"
             />
           </div>
         </section>
       </UPageBody>
+
+      <template #right>
+        <CitationCard
+          :citations="citations"
+          class="sticky top-24 mt-8 hidden self-start lg:flex"
+        />
+      </template>
     </UPage>
   </UContainer>
 </template>

@@ -1,8 +1,11 @@
 <script setup lang="ts">
 const props = defineProps<{
   publication: PublicationEntry
+  /** 被引情况，没有或为 0 次时不显示 */
+  cited?: CitedWork
 }>()
 
+const { t } = useI18n()
 const { lt } = useLocalized()
 const localePath = useLocalePath()
 
@@ -34,7 +37,13 @@ const venueSuffix = computed(() => {
     </p>
 
     <p class="text-sm text-muted">
-      <em>{{ lt(publication.venue) }}</em>{{ venueSuffix }}
+      <em>{{ lt(publication.venue) }}</em>{{ venueSuffix }}<template v-if="cited?.count">
+        · <ULink
+          :to="cited.url"
+          target="_blank"
+          class="font-medium text-toned underline underline-offset-2 hover:text-primary"
+        >{{ t('publications.citations.citedBy', { n: cited.count }) }}</ULink>
+      </template>
     </p>
 
     <div

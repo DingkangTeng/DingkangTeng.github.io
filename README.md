@@ -168,6 +168,7 @@ links:
 
 - **搜索**：导航栏右上角的搜索按钮，或按 Ctrl/⌘ + K。可以搜到各栏目、成果（标题、作者、期刊）、项目、开源工具各页，以及正文里的小标题；只搜当前语言。搜索数据在第一次打开搜索框时才加载。
 - **近期成果**：首页显示引用格式，英文版用 APA 第 7 版，中文版用 GB/T 7714—2025（在 `app/app.config.ts` 的 `site.citation` 里按语言设置）。作者名用文献本身的语言：中文标题的成果用中文名，其余用英文名（APA 为 `Zhuge, C.`，GB/T 为 `Zhuge Chengxiang`）。GB/T 把名录里有中文名的人的英文名当作汉语拼音，名用全称，其他人名缩写（`Tang J H C G`），所以拼音姓名的合作者最好在 `content/collaborators.yml` 里补上中文名。投稿中的成果两种格式都不写期刊名。格式规则在 `app/components/PublicationCitation.vue`。
+- **被引次数**："主要成果"页右侧的总被引次数、h 指数、i10 指数，以及每篇论文的"被引 n 次"，数据来自 [OpenAlex](https://openalex.org)（免费，不需要密钥），和谷歌学术的数字可能略有出入。论文写了 `doi` 就会自动查询，没有 DOI 的成果查不到，也不计入右侧的三个数；单篇 0 次不显示。点"被引 n 次"会打开 OpenAlex 上引用这篇论文的文章列表。部署时查一次写进页面，访客打开页面时浏览器再查一次换成最新的，查不到就显示部署时的数字。谷歌学术按钮取自 `content/profile.yml` 的 `social`。查询代码在 `app/composables/useCitations.ts`。
 - **我的地理足迹**：首页底部的地图。在 `content/experience/education.yml` 或 `work.yml` 的某条经历里加一个 `map`（`coordinates: [纬度, 经度]`、`location` 地点、`color` 圆点颜色、`label` 名称标签放在哪一侧），这条经历就会出现在地图上，名称、学位/职位和时间直接取自这条经历。底图在 `app/app.config.ts` 的 `site.geography` 里设置：中文页面用中科星图，其他语言按访客 IP 判断（中国大陆用中科星图，其他地区用 OpenStreetMap）。
 - **友情链接**：每页页脚上方的一行，写在 `content/links.yml`（`name` 名字、`url` 网址，可选 `icon` 小图标和 `description` 鼠标悬停时的介绍）。`icon` 可以写 Iconify 图标名，也可以写图片地址。列表为空时整行不显示。
 - **研究方向卡片**：首页"我的研究"下方的卡片，写在 `content/profile.yml` 的 `researchAreas`（`icon` 图标、`title` 标题、`description` 一两句说明）。删掉这一项就不显示卡片。

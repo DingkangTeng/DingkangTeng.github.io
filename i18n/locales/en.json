@@ -64,6 +64,14 @@
     "featured": "Featured",
     "abstract": "Abstract",
     "back": "All publications",
+    "citations": {
+      "title": "Citations",
+      "hIndex": "h-index",
+      "i10Index": "i10-index",
+      "source": "Data from {source}",
+      "updated": "Updated {date}",
+      "citedBy": "Cited by {n}"
+    },
     "types": {
       "journal": "Journal Article",
       "conference": "Conference Paper",
