@@ -62,12 +62,12 @@ useSeoMeta({
             />
           </div>
           <div
-            v-if="page.links?.length || page.doi"
+            v-if="page.links?.length || lt(page.doi)"
             class="mt-3 flex flex-wrap items-center gap-1.5"
           >
             <ResourceLinks
               :links="page.links"
-              :doi="page.doi"
+              :doi="lt(page.doi)"
               size="sm"
             />
           </div>
@@ -77,7 +77,7 @@ useSeoMeta({
       <UPageBody>
         <figure v-if="page.image">
           <img
-            :src="assetUrl(page.image.src)"
+            :src="assetUrl(lt(page.image.src))"
             :alt="lt(page.image.alt) || lt(page.image.caption) || lt(page.title)"
             class="w-full rounded-lg"
           >

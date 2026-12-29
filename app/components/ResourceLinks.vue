@@ -8,7 +8,8 @@ interface ResourceLink {
 }
 
 const props = withDefaults(defineProps<{
-  links?: ResourceLink[]
+  /** 内容里没写 links 时，数据库读出来是 null */
+  links?: ResourceLink[] | null
   /** 有 DOI 时自动加一个 DOI 链接 */
   doi?: string
   size?: ButtonProps['size']
@@ -23,7 +24,7 @@ const label = useMessageLabel()
 const resolveLink = useResolveLink()
 
 const items = computed(() => {
-  const all: ResourceLink[] = [...props.links]
+  const all: ResourceLink[] = [...props.links ?? []]
   if (props.doi) {
     all.push({ type: 'doi', url: `https://doi.org/${props.doi}` })
   }

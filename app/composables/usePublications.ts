@@ -1,4 +1,4 @@
-import type { PublicationsCollectionItem } from '@nuxt/content'
+import type { ProjectsCollectionItem, PublicationsCollectionItem } from '@nuxt/content'
 
 /** 成果列表里的一条：可能来自 content/publications/，也可能是写了 publication 的项目 */
 export interface PublicationEntry {
@@ -12,10 +12,32 @@ export interface PublicationEntry {
   status?: PublicationsCollectionItem['status']
   venue: LocalizedText
   details?: string
-  doi?: string
+  /** 各语言版本的 DOI 不同时是 { en, zh }，显示时用 lt() 取当前语言的 */
+  doi?: LocalizedText
   featured?: boolean
   tags?: string[]
   links?: PublicationsCollectionItem['links']
+}
+
+/** 按日期从新到旧 */
+function byDate(a: PublicationEntry, b: PublicationEntry) {
+  return b.date.localeCompare(a.date)
+}
+
+/** 一个项目"列入成果"的全部记录（publication 写一条或写成列表都可以），新的在前 */
+export function projectPublications(
+  project: Pick<ProjectsCollectionItem, 'id' | 'path' | 'title' | 'date' | 'tags' | 'links' | 'publication'>
+): PublicationEntry[] {
+  return [project.publication ?? []].flat().map((record, index) => ({
+    ...record,
+    id: `${project.id}#${index}`,
+    path: project.path,
+    title: record.title ?? project.title,
+    // YAML 里只写年份（date: 2026）读出来是数字
+    date: String(record.date ?? project.date),
+    tags: project.tags,
+    links: record.links ?? project.links
+  })).sort(byDate)
 }
 
 /** 合并论文和"列入成果"的项目，按日期从新到旧排序 */
@@ -30,21 +52,11 @@ export async function fetchPublicationEntries(): Promise<PublicationEntry[]> {
   ])
 
   const entries: PublicationEntry[] = [
-    ...papers,
-    ...projects.flatMap(project => project.publication
-      ? [{
-          ...project.publication,
-          id: project.id,
-          path: project.path,
-          title: project.title,
-          date: project.publication.date ?? project.date,
-          tags: project.tags,
-          links: project.links
-        }]
-      : [])
+    ...papers.map(paper => ({ ...paper, date: String(paper.date) })),
+    ...projects.flatMap(projectPublications)
   ]
 
-  return entries.sort((a, b) => String(b.date).localeCompare(String(a.date)))
+  return entries.sort(byDate)
 }
 
 /**

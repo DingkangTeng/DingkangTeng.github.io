@@ -1,20 +1,22 @@
 <script setup lang="ts">
 /** 成果页的引用统计（总被引次数、h 指数、i10 指数）：桌面在右侧栏，手机上在列表前面 */
 const props = defineProps<{
-  /** 查询失败时为空，数字位置显示"—" */
-  citations?: Citations | null
+  /** 每条成果的被引次数；查询失败时为空，数字位置显示"—" */
+  counts?: number[]
+  /** 查询日期，YYYY-MM-DD */
+  updated?: string
 }>()
 
 const { t } = useI18n()
 const { language } = useLocalized()
 const { data: profile } = await useProfile()
 
-/** 三个数都由每篇论文的被引次数算出，只统计本站列出、有 DOI 的成果 */
+/** 三个数都由每条成果的被引次数算出，只统计本站列出、有 DOI 的成果 */
 const stats = computed(() => {
-  if (!props.citations) {
+  if (!props.counts) {
     return undefined
   }
-  const counts = Object.values(props.citations.works).map(work => work.count).sort((a, b) => b - a)
+  const counts = [...props.counts].sort((a, b) => b - a)
   return {
     total: counts.reduce((sum, count) => sum + count, 0),
     /** 有 h 篇论文各被引至少 h 次 */
@@ -75,9 +77,9 @@ const scholar = computed(() => profile.value?.social?.find(link => link.url.incl
         </template>
       </i18n-t>
       <span
-        v-if="citations"
+        v-if="updated"
         class="block"
-      >{{ t('publications.citations.updated', { date: formatDate(citations.updated, language) }) }}</span>
+      >{{ t('publications.citations.updated', { date: formatDate(updated, language) }) }}</span>
     </p>
 
     <UButton

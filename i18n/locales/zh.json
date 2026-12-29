@@ -93,7 +93,8 @@
   "projects": {
     "title": "项目经验",
     "description": "这些年参与过的部分项目。",
-    "back": "全部项目"
+    "back": "全部项目",
+    "publications": "相关成果"
   },
   "toolkit": {
     "title": "开源工具",

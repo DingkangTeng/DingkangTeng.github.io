@@ -11,7 +11,7 @@
 # 所以同一单位的 organization 要写得完全一样。
 
 items:
-  - position: { en: Lab Member, zh: 实验室成员 }
+  - position: { en: Doctoral Researcher, zh: 博士生研究员 }
     organization:
       en: Celestial Transportation Analytics Lab (CELTA) · University of Tennessee, Knoxville
       zh: Celestial Transportation Analytics Lab (CELTA) · 田纳西大学诺克斯维尔分校
@@ -20,13 +20,13 @@ items:
     period: { start: 2026-08 }
     summary:
       en: |-
-        Focusing on **transportation, location science, geographic information, and analytics**.
+        Analyze transportation networks and spatial interactions across different geographic scenarios.
 
-        Conduct network analysis under different spatial scenarios.
+        Investigate the spatial structure and similarity of complex networks using computational methods.
       zh: |-
-        ***研究主题：*** 交通运输、区位科学、地理信息与空间分析。
+        分析不同地理场景下的交通网络和空间互动。
 
-        开展不同空间情景下的网络分析研究。
+        定量研究计算复杂网络的空间结构与异同。
 
   - position:
       en: Graduate Teaching Assistant
@@ -54,13 +54,9 @@ items:
     period: { start: 2026-08 }
     summary:
       en: |-
-        Focusing on ***Technology innovation, Infrastructure planning and Policy making in Smart Cities***
-
         Contribute to peer-reviewed publications on infrastructure accessibility, 
         equity and disaster resilience.
       zh: |-
-        ***研究主题：*** 智慧城市的技术创新、基础设施规划和政策制定
-
         参与基础设施可达性、公平性及灾害韧性相关学术研究。
 
   - position:

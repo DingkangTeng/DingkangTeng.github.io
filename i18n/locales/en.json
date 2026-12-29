@@ -93,7 +93,8 @@
   "projects": {
     "title": "Projects",
     "description": "A selection of projects I have worked on over the years.",
-    "back": "All projects"
+    "back": "All projects",
+    "publications": "Publications"
   },
   "toolkit": {
     "title": "Research Toolkit",

@@ -49,9 +49,9 @@ export default defineComponent({
       }, () => text)
     }
 
-    function doiLink(text: string) {
+    function doiLink(doi: string, text: string) {
       return h(ULink, {
-        to: `https://doi.org/${props.publication.doi}`,
+        to: `https://doi.org/${doi}`,
         target: '_blank',
         class: 'break-all text-primary hover:underline'
       }, () => text)
@@ -115,8 +115,9 @@ export default defineComponent({
         }
       }
 
-      if (p.doi) {
-        children.push(doiLink(`https://doi.org/${p.doi}`))
+      const doi = lt(p.doi)
+      if (doi) {
+        children.push(doiLink(doi, `https://doi.org/${doi}`))
       }
       return children
     }
@@ -170,8 +171,9 @@ export default defineComponent({
       const code = GB_TYPE_CODES[p.type] ?? 'Z'
       children.push(`[${code}]${source ? `${separator}${endSentence(source)}` : '.'}`)
 
-      if (p.doi) {
-        children.push(' DOI:', doiLink(p.doi), '.')
+      const doi = lt(p.doi)
+      if (doi) {
+        children.push(' DOI:', doiLink(doi, doi), '.')
       }
       return children
     }

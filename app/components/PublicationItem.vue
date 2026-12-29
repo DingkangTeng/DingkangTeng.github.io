@@ -2,7 +2,9 @@
 const props = defineProps<{
   publication: PublicationEntry
   /** 被引情况，没有或为 0 次时不显示 */
-  cited?: CitedWork
+  cited?: CitedBy
+  /** 标题不加链接：已经在它所属的项目页里时用 */
+  plainTitle?: boolean
 }>()
 
 const { t } = useI18n()
@@ -24,7 +26,12 @@ const venueSuffix = computed(() => {
         :type="publication.type"
         :status="publication.status"
       />
+      <span
+        v-if="plainTitle"
+        class="font-semibold text-highlighted"
+      >{{ lt(publication.title) }}</span>
       <ULink
+        v-else
         :to="localePath(publication.path)"
         class="font-semibold text-highlighted hover:text-primary"
       >
@@ -47,12 +54,12 @@ const venueSuffix = computed(() => {
     </p>
 
     <div
-      v-if="publication.links?.length || publication.doi"
+      v-if="publication.links?.length || lt(publication.doi)"
       class="mt-1 flex flex-wrap items-center gap-1.5"
     >
       <ResourceLinks
         :links="publication.links"
-        :doi="publication.doi"
+        :doi="lt(publication.doi)"
       />
     </div>
   </article>

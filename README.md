@@ -91,7 +91,7 @@ links:
   - type: bibtex
     url: cite.bib          # 同文件夹里的 cite.bib
 image:
-  src: featured.jpg        # 同文件夹里的 featured.jpg
+  src: featured.jpg        # 同文件夹里的 featured.jpg；中英文图片不同时写 { en: a.jpg, zh: b.jpg }
 ```
 
 正文里的图片也一样：`![研究区域](map.png)`。文件会发布在页面网址下面，例如 `/publications/metro-evcs-integration/cite.bib`。只有文件夹里真实存在的文件会被替换成网址，所以写错文件名时会原样保留，页面上显示为坏链接。
@@ -119,15 +119,31 @@ authors: [me, justin-tang, chengxiang-zhuge]
 
 ### 把项目列入成果
 
-项目的 frontmatter 里加一个 `publication`，它就会同时出现在"主要成果"列表（和首页近期成果）里；标题、链接沿用项目自己的，点击进入项目页。不写则只在项目页出现。
+项目的 frontmatter 里加一个 `publication`，它就会同时出现在"主要成果"列表（和首页近期成果）里，点击进入项目页。不写则只在项目页出现。
 
 ```yaml
 publication:
   authors: [ruichen-ma, me, chengxiang-zhuge]
   type: whitepaper        # 与论文的 type 相同，另有 whitepaper（白皮书）
   venue: The Hong Kong Polytechnic University
-  # 可选：status、details、doi、date（默认用项目的 date）、featured
+  # 可选：status、details、doi、featured，以及 title、date、links（这三项不写就用项目自己的）
 ```
+
+一个项目有多条成果时（如每年一份的年度报告），写成列表，每条以 `- ` 开头：
+
+```yaml
+publication:
+  - title: { en: Annual Report 2027, zh: 2027年年度报告 }
+    date: 2027-11-01
+    authors: [ruichen-ma, me, chengxiang-zhuge]
+    type: whitepaper
+    venue: The Hong Kong Polytechnic University
+    doi: { en: 10.xxxx/english, zh: 10.xxxx/chinese }
+  - title: { en: Annual Report 2026, zh: 2026年年度报告 }
+    # ……
+```
+
+每条在"主要成果"里各占一行，按各自的 `date` 排序。项目页上，只有一条、又没写 `title` 和 `links` 时，作者、发布方和 DOI 显示在标题下面；否则在正文前面的"相关成果"里逐条列出。
 
 ### 标签
 
@@ -160,7 +176,7 @@ links:
     url: https://...
 ```
 
-`type` 是链接类型的键：按钮文字在语言文件的 `links.<type>`，图标在 `app/app.config.ts` 的 `site.linkIcons`。新增一种链接：两个语言文件的 `links` 各加一行文字，`linkIcons` 加一行图标（不加则用默认链接图标）。填了 `doi` 会自动生成 DOI 按钮。
+`type` 是链接类型的键：按钮文字在语言文件的 `links.<type>`，图标在 `app/app.config.ts` 的 `site.linkIcons`。新增一种链接：两个语言文件的 `links` 各加一行文字，`linkIcons` 加一行图标（不加则用默认链接图标）。填了 `doi` 会自动生成 DOI 按钮；中英文版 DOI 不同时写成 `doi: { en: 10.xxxx/a, zh: 10.xxxx/b }`，各语言页面显示各自的 DOI（只写 `en` 时中文页面也显示它，不想显示就写 `zh: ''`），论文和项目都可以这样写。
 
 链接地址：外部写完整 URL；站内页面写 `/toolkit/...`（自动加语言前缀）；同文件夹里的文件直接写文件名，如 `cite.bib`；`public/` 下的文件写 `/uploads/...pdf`。文件都在新标签页打开。
 
@@ -168,7 +184,7 @@ links:
 
 - **搜索**：导航栏右上角的搜索按钮，或按 Ctrl/⌘ + K。可以搜到各栏目、成果（标题、作者、期刊）、项目、开源工具各页，以及正文里的小标题；只搜当前语言。搜索数据在第一次打开搜索框时才加载。
 - **近期成果**：首页显示引用格式，英文版用 APA 第 7 版，中文版用 GB/T 7714—2025（在 `app/app.config.ts` 的 `site.citation` 里按语言设置）。作者名用文献本身的语言：中文标题的成果用中文名，其余用英文名（APA 为 `Zhuge, C.`，GB/T 为 `Zhuge Chengxiang`）。GB/T 把名录里有中文名的人的英文名当作汉语拼音，名用全称，其他人名缩写（`Tang J H C G`），所以拼音姓名的合作者最好在 `content/collaborators.yml` 里补上中文名。投稿中的成果两种格式都不写期刊名。格式规则在 `app/components/PublicationCitation.vue`。
-- **被引次数**："主要成果"页右侧的总被引次数、h 指数、i10 指数，以及每篇论文的"被引 n 次"，数据来自 [OpenAlex](https://openalex.org)（免费，不需要密钥），和谷歌学术的数字可能略有出入。论文写了 `doi` 就会自动查询，没有 DOI 的成果查不到，也不计入右侧的三个数；单篇 0 次不显示。点"被引 n 次"会打开 OpenAlex 上引用这篇论文的文章列表。部署时查一次写进页面，访客打开页面时浏览器再查一次换成最新的，查不到就显示部署时的数字。谷歌学术按钮取自 `content/profile.yml` 的 `social`。查询代码在 `app/composables/useCitations.ts`。
+- **被引次数**："主要成果"页右侧的总被引次数、h 指数、i10 指数，以及每篇论文的"被引 n 次"，数据来自 [OpenAlex](https://openalex.org)（免费，不需要密钥），和谷歌学术的数字可能略有出入。论文写了 `doi` 就会自动查询，没有 DOI 的成果查不到，也不计入右侧的三个数；单篇 0 次不显示。中英文版 DOI 不同的成果算一条，被引次数相加。点"被引 n 次"会打开 OpenAlex 上引用这篇论文的文章列表。部署时查一次写进页面，访客打开页面时浏览器再查一次换成最新的，查不到就显示部署时的数字。谷歌学术按钮取自 `content/profile.yml` 的 `social`。查询代码在 `app/composables/useCitations.ts`。
 - **我的地理足迹**：首页底部的地图。在 `content/experience/education.yml` 或 `work.yml` 的某条经历里加一个 `map`（`coordinates: [纬度, 经度]`、`location` 地点、`color` 圆点颜色、`label` 名称标签放在哪一侧），这条经历就会出现在地图上，名称、学位/职位和时间直接取自这条经历。底图在 `app/app.config.ts` 的 `site.geography` 里设置：中文页面用中科星图，其他语言按访客 IP 判断（中国大陆用中科星图，其他地区用 OpenStreetMap）。
 - **友情链接**：每页页脚上方的一行，写在 `content/links.yml`（`name` 名字、`url` 网址，可选 `icon` 小图标和 `description` 鼠标悬停时的介绍）。`icon` 可以写 Iconify 图标名，也可以写图片地址。列表为空时整行不显示。
 - **研究方向卡片**：首页"我的研究"下方的卡片，写在 `content/profile.yml` 的 `researchAreas`（`icon` 图标、`title` 标题、`description` 一两句说明）。删掉这一项就不显示卡片。

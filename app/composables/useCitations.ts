@@ -1,22 +1,40 @@
-/** 一篇论文的被引情况 */
-export interface CitedWork {
-  /** 被引次数 */
-  count: number
-  /** OpenAlex 上列出引用这篇论文的文章的页面 */
-  url: string
-}
-
-/** 各篇论文的被引情况，来自 OpenAlex */
+/** 各个 DOI 的被引情况，来自 OpenAlex */
 export interface Citations {
   /** 查询日期，YYYY-MM-DD */
   updated: string
-  /** 键是 normalizeDoi() 处理过的 DOI；OpenAlex 没收录的论文不在里面 */
-  works: Record<string, CitedWork>
+  /** 键是 normalizeDoi() 处理过的 DOI；OpenAlex 没收录的不在里面。id 是 OpenAlex 编号，如 W7134816503 */
+  works: Record<string, { id: string, count: number }>
+}
+
+/** 一条成果的被引情况 */
+export interface CitedBy {
+  /** 被引次数 */
+  count: number
+  /** OpenAlex 上列出引用它的文章的页面 */
+  url: string
 }
 
 /** 统一 DOI 写法：去掉 https://doi.org/ 前缀，转成小写（DOI 不区分大小写） */
 export function normalizeDoi(doi: string) {
   return doi.trim().replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:)/i, '').toLowerCase()
+}
+
+/** 一条成果的全部 DOI：各语言版本可能不同 */
+export function doiList(doi: LocalizedText | null | undefined): string[] {
+  const values = typeof doi === 'string' ? [doi] : Object.values(doi ?? {})
+  return [...new Set(values.flatMap(value => value ? [normalizeDoi(value)] : []))]
+}
+
+/** 一条成果的被引情况：各语言版本算同一条成果，被引次数相加，链接列出引用任一版本的文章 */
+export function citedBy(citations: Citations | null | undefined, doi: LocalizedText | null | undefined): CitedBy | undefined {
+  const works = doiList(doi).flatMap(key => citations?.works[key] ?? [])
+  if (!works.length) {
+    return undefined
+  }
+  return {
+    count: works.reduce((sum, work) => sum + work.count, 0),
+    url: `https://openalex.org/works?filter=cites:${works.map(work => work.id).join('|')}`
+  }
 }
 
 /** OpenAlex 一次最多查这么多个 DOI */
@@ -48,8 +66,8 @@ async function fetchCitations(dois: string[]): Promise<Citations | null> {
       const key = normalizeDoi(doi)
       // 同一个 DOI 偶尔有重复记录，取被引次数较大的那条
       if (count >= (works[key]?.count ?? 0)) {
-        // id 形如 https://openalex.org/W7134816503，网址里只要最后的编号
-        works[key] = { count, url: `https://openalex.org/works?filter=cites:${id.split('/').pop()}` }
+        // id 形如 https://openalex.org/W7134816503，只留最后的编号
+        works[key] = { id: id.split('/').pop() ?? id, count }
       }
     }
     // sv-SE 的日期格式就是 YYYY-MM-DD；用当地日期，否则美国晚上打开会显示成明天

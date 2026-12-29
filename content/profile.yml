@@ -12,7 +12,7 @@ affiliations:
       zh: 田纳西大学诺克斯维尔分校地理与可持续发展系
     url: https://geography.utk.edu/people/instructional-faculty/dingkang-teng/
 
-cv: /uploads/resume.pdf
+cv: /uploads/CV-Dingkang Teng.pdf
 
 # icon 用 Iconify 名称：https://icones.js.org （已安装 lucide 和 simple-icons 两套）
 social:
@@ -36,10 +36,10 @@ social:
     url: https://www.researchgate.net/profile/Dingkang-Teng
 
 interests:
+  - { en: GIScience, zh: 地理信息科学 }
   - { en: Spatial Analysis, zh: 空间分析 }
-  - { en: Transportation, zh: 交通分析 }
-  - { en: Mobility, zh: 移动性 (Mobility) }
-  - { en: Socio-Spatial Implications, zh: 社会时空影响 }
+  - { en: Network Science, zh: 网络科学 }
+  - { en: Transportation Geography, zh: 交通地理 }
 
 bio:
   en: |-

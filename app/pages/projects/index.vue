@@ -57,7 +57,7 @@ useSeoMeta({
               #header
             >
               <img
-                :src="assetUrl(project.image.src)"
+                :src="assetUrl(lt(project.image.src))"
                 :alt="lt(project.title)"
                 class="aspect-video w-full rounded-md object-cover"
               >

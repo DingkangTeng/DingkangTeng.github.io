@@ -14,6 +14,22 @@ if (!page.value) {
 const localized = useLocalizedPage(page)
 const hasBody = computed(() => !!localized.value?.body.value.length)
 
+/** 列入"主要成果"的记录 */
+const publications = computed(() => page.value ? projectPublications(page.value) : [])
+/**
+ * 只有一条、又没有自己的标题和链接：作者、发布方、DOI 直接显示在项目标题下面；
+ * 否则（如多份年度报告）在正文前面逐条列出。
+ */
+const single = computed(() => {
+  const records = [page.value?.publication ?? []].flat()
+  return records.length === 1 && !records[0]?.title && !records[0]?.links ? publications.value[0] : undefined
+})
+/** 逐条列出时，和项目共用的链接已经在标题下面，不再重复 */
+const listed = computed(() => single.value
+  ? []
+  : publications.value.map(p => ({ ...p, links: p.links === page.value?.links ? undefined : p.links }))
+)
+
 const meta = computed(() =>
   [lt(page.value?.organization), formatPeriod(page.value?.period, language.value, t('common.present'))]
     .filter(Boolean)
@@ -42,12 +58,12 @@ useSeoMeta({
         </template>
 
         <template #description>
-          <template v-if="page.publication">
+          <template v-if="single">
             <p class="text-base">
-              <AuthorList :authors="page.publication.authors" />
+              <AuthorList :authors="single.authors" />
             </p>
             <p class="mt-1 mb-3 text-base">
-              <em>{{ lt(page.publication.venue) }}</em>{{ page.publication.details ? `, ${page.publication.details}` : '' }}
+              <em>{{ lt(single.venue) }}</em>{{ single.details ? `, ${single.details}` : '' }}
             </p>
           </template>
           <p
@@ -63,12 +79,12 @@ useSeoMeta({
             {{ lt(page.topic) }}
           </p>
           <div
-            v-if="page.links?.length || page.publication?.doi"
+            v-if="page.links?.length || lt(single?.doi)"
             class="mt-4 flex flex-wrap items-center gap-1.5"
           >
             <ResourceLinks
               :links="page.links"
-              :doi="page.publication?.doi"
+              :doi="lt(single?.doi)"
               size="sm"
             />
           </div>
@@ -78,7 +94,7 @@ useSeoMeta({
       <UPageBody>
         <figure v-if="page.image">
           <img
-            :src="assetUrl(page.image.src)"
+            :src="assetUrl(lt(page.image.src))"
             :alt="lt(page.image.alt) || lt(page.title)"
             class="w-full rounded-lg"
           >
@@ -96,6 +112,21 @@ useSeoMeta({
         >
           {{ lt(page.summary) }}
         </p>
+
+        <section v-if="listed.length">
+          <h2 class="text-xl font-bold text-highlighted">
+            {{ t('projects.publications') }}
+          </h2>
+          <div class="divide-y divide-default">
+            <PublicationItem
+              v-for="publication in listed"
+              :key="publication.id"
+              :publication="publication"
+              plain-title
+              class="py-5"
+            />
+          </div>
+        </section>
 
         <ContentRenderer
           v-if="hasBody"

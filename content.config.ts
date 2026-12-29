@@ -37,8 +37,12 @@ const tagsSchema = () => z.array(z.string())
 const publicationTypeSchema = () => z.enum(['journal', 'conference', 'preprint', 'patent', 'report', 'whitepaper', 'thesis', 'book', 'chapter'])
 const publicationStatusSchema = () => z.enum(['under-review', 'accepted', 'in-press', 'working'])
 
+/** DOI：直接写一个，或按语言分别写 `{ en: 10.xxxx/a, zh: 10.xxxx/b }`（各语言版本的 DOI 不同时） */
+const doiSchema = () => localizedText()
+
 const imageSchema = () => z.object({
-  src: z.string(),
+  /** 各语言用不同图片时写 `{ en: cover-en.jpg, zh: cover-zh.jpg }` */
+  src: localizedText(),
   alt: localizedText().optional(),
   caption: localizedText().optional()
 })
@@ -129,6 +133,24 @@ const workSchema = () => z.object({
   summary: localizedText().optional(),
   /** 首页地图上的点 */
   map: mapPointSchema().optional()
+})
+
+/** 项目列入"主要成果"的一条记录 */
+const projectPublicationSchema = () => z.object({
+  /** 不写则用项目的标题；同一个项目有多条时建议写，例如带上年份 */
+  title: localizedText().optional(),
+  /** 同论文的 authors：合作者 ID、`me` 或直接写姓名 */
+  authors: z.array(z.string()),
+  type: publicationTypeSchema(),
+  status: publicationStatusSchema().optional(),
+  venue: localizedText(),
+  details: z.string().optional(),
+  doi: doiSchema().optional(),
+  /** 不写则用项目的 date */
+  date: z.string().optional(),
+  featured: z.boolean().optional(),
+  /** 不写则用项目的 links */
+  links: z.array(linkSchema()).optional()
 })
 
 export default defineContentConfig({
@@ -258,7 +280,7 @@ export default defineContentConfig({
         venue: localizedText(),
         /** 卷期页码等，例如 `139, 107217` */
         details: z.string().optional(),
-        doi: z.string().optional(),
+        doi: doiSchema().optional(),
         featured: z.boolean().optional(),
         summary: localizedText().optional(),
         abstract: localizedText().optional(),
@@ -283,21 +305,13 @@ export default defineContentConfig({
         links: z.array(linkSchema()).optional(),
         image: imageSchema().optional(),
         /**
-         * 可选：写了这一项，项目就会同时出现在"主要成果"列表里（标题、链接取自项目本身，
-         * 点击进入项目页）。不写则只在项目页出现。
+         * 可选：写了这一项，项目就会同时出现在"主要成果"列表里，点击进入项目页。
+         * 可以只写一条，也可以写成列表（如每年一份的年度报告）。不写则只在项目页出现。
          */
-        publication: z.object({
-          /** 同论文的 authors：合作者 ID、`me` 或直接写姓名 */
-          authors: z.array(z.string()),
-          type: publicationTypeSchema(),
-          status: publicationStatusSchema().optional(),
-          venue: localizedText(),
-          details: z.string().optional(),
-          doi: z.string().optional(),
-          /** 不写则用项目的 date */
-          date: z.string().optional(),
-          featured: z.boolean().optional()
-        }).optional()
+        publication: z.union([
+          projectPublicationSchema(),
+          z.array(projectPublicationSchema())
+        ]).optional()
       })
     }),
 

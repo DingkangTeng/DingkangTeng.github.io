@@ -8,7 +8,13 @@ const { data: publications } = await usePublicationList()
 
 /** 被引次数（OpenAlex）：只有写了 doi 的成果查得到 */
 const { data: citations } = await useCitations(() =>
-  (publications.value ?? []).flatMap(p => p.doi ? [p.doi] : [])
+  (publications.value ?? []).flatMap(p => doiList(p.doi))
+)
+const cited = computed(() => new Map((publications.value ?? []).map(p => [p.id, citedBy(citations.value, p.doi)])))
+/** 右侧卡片用的各条被引次数；同一篇文献列了两次时（链接相同）只算一次 */
+const citedCounts = computed(() => citations.value
+  ? [...new Map([...cited.value.values()].flatMap(c => c ? [[c.url, c.count] as const] : [])).values()]
+  : undefined
 )
 
 /** ?tag=electric-vehicle：只显示带这个标签的成果，再叠加下面的分类筛选 */
@@ -71,7 +77,8 @@ useSeoMeta({
 
       <UPageBody>
         <CitationCard
-          :citations="citations"
+          :counts="citedCounts"
+          :updated="citations?.updated"
           class="mb-6 lg:hidden"
         />
 
@@ -103,7 +110,7 @@ useSeoMeta({
               v-for="publication in group.items"
               :key="publication.id"
               :publication="publication"
-              :cited="publication.doi ? citations?.works[normalizeDoi(publication.doi)] : undefined"
+              :cited="cited.get(publication.id)"
               class="py-5"
             />
           </div>
@@ -112,7 +119,8 @@ useSeoMeta({
 
       <template #right>
         <CitationCard
-          :citations="citations"
+          :counts="citedCounts"
+          :updated="citations?.updated"
           class="sticky top-24 mt-8 hidden self-start lg:flex"
         />
       </template>
