@@ -10,7 +10,8 @@ export interface PublicationEntry {
   date: string
   type: PublicationsCollectionItem['type']
   status?: PublicationsCollectionItem['status']
-  venue: LocalizedText
+  /** 期刊、会议或发布方；不写或留空时只显示年份 */
+  venue?: LocalizedText
   details?: string
   /** 各语言版本的 DOI 不同时是 { en, zh }，显示时用 lt() 取当前语言的 */
   doi?: LocalizedText

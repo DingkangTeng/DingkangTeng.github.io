@@ -11,11 +11,7 @@ const { t } = useI18n()
 const { lt } = useLocalized()
 const localePath = useLocalePath()
 
-/** 期刊名之后的部分：卷期页码 · 年份 */
-const venueSuffix = computed(() => {
-  const details = props.publication.details ? `, ${props.publication.details}` : ''
-  return `${details} · ${getYear(props.publication.date)}`
-})
+const venue = computed(() => lt(props.publication.venue))
 </script>
 
 <template>
@@ -44,7 +40,7 @@ const venueSuffix = computed(() => {
     </p>
 
     <p class="text-sm text-muted">
-      <em>{{ lt(publication.venue) }}</em>{{ venueSuffix }}<template v-if="cited?.count">
+      <em v-if="venue">{{ venue }}</em>{{ venueSuffix(venue, publication.details, getYear(publication.date)) }}<template v-if="cited?.count">
         · <ULink
           :to="cited.url"
           target="_blank"

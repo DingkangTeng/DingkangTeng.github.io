@@ -62,13 +62,18 @@ useSeoMeta({
             <p class="text-base">
               <AuthorList :authors="single.authors" />
             </p>
-            <p class="mt-1 mb-3 text-base">
-              <em>{{ lt(single.venue) }}</em>{{ single.details ? `, ${single.details}` : '' }}
+            <!-- 年份在下一行的项目时间里，这里不显示 -->
+            <p
+              v-if="lt(single.venue) || single.details"
+              class="mt-1 text-base"
+            >
+              <em v-if="lt(single.venue)">{{ lt(single.venue) }}</em>{{ venueSuffix(lt(single.venue), single.details, '') }}
             </p>
           </template>
           <p
             v-if="meta"
             class="text-base"
+            :class="{ 'mt-3': single }"
           >
             {{ meta }}
           </p>

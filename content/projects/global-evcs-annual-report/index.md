@@ -24,9 +24,7 @@ publication:
     date: 2026-12-29
     authors: [ruichen-ma, me, ding-chen, xiong-yang, tongzhou-bai, chengxiang-zhuge]
     type: whitepaper
-    venue: 
-      en: The Hong Kong Polytechnic University; Global Sustainable Transport Innovation and Knowledge Center of China
-      zh: 香港理工大学; 中国国际可持续交通创新和知识中心
+    venue: ""
     doi:
       en: 10.13140/RG.2.2.22688.62723
       zh: 10.13140/RG.2.2.32754.95687
@@ -84,7 +82,7 @@ The report covers 54 countries and regions in six study regions:
 
 ## Suggested Citation
 
-Ma, R., Teng, D., Chen, D., Yang, X., Bai, T., & Zhuge, C. (2026). *Global Public Electric Vehicle Charging Infrastructure Annual Report (2026)*. The Hong Kong Polytechnic University; Global Sustainable Transport Innovation and Knowledge Center. https://doi.org/10.13140/RG.2.2.22688.62723
+Ma, R., Teng, D., Chen, D., Yang, X., Bai, T., & Zhuge, C. (2026). *Global Public Electric Vehicle Charging Infrastructure Annual Report (2026)*. https://doi.org/10.13140/RG.2.2.22688.62723
 ::
 
 ::lang{code="zh"}
@@ -135,5 +133,5 @@ Ma, R., Teng, D., Chen, D., Yang, X., Bai, T., & Zhuge, C. (2026). *Global Publi
 
 ## 建议引用
 
-马瑞晨, 滕定康, 陈鼎, 等. 全球电动汽车公共充电基础设施年度报告（2026）\[R/OL\]. 香港理工大学; 中国国际可持续交通创新和知识中心, 2026. https://doi.org/10.13140/RG.2.2.32754.95687
+马瑞晨, 滕定康, 陈鼎, 等. 全球电动汽车公共充电基础设施年度报告（2026）\[R/OL\]. 2026. https://doi.org/10.13140/RG.2.2.32754.95687
 ::

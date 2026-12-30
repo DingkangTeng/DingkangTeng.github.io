@@ -21,7 +21,7 @@ pnpm build      # 生产构建
 内容字段的三种写法：
 
 ```yaml
-venue: Sustainable Cities and Society   # 字符串：所有语言共用
+venue: Sustainable Cities and Society   # 字符串：所有语言共用；venue 不写或留空时只显示年份（写了 details 时，details 仍会显示）
 title: { en: Projects, zh: 项目经验 }     # 按语言取值，缺少的语言回退到英文
 pronouns: { en: he/him, zh: '' }        # 空字符串：在该语言下不显示
 ```

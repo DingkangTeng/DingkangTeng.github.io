@@ -167,7 +167,7 @@ export default defineComponent({
       } else {
         source = [venue, p.status ? status : year].filter(Boolean).join(comma)
       }
-      const separator = p.type === 'conference' && !unpublished ? '//' : '. '
+      const separator = p.type === 'conference' && !unpublished && venue ? '//' : '. '
       const code = GB_TYPE_CODES[p.type] ?? 'Z'
       children.push(`[${code}]${source ? `${separator}${endSentence(source)}` : '.'}`)
 

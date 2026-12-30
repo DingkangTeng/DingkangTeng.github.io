@@ -143,7 +143,8 @@ const projectPublicationSchema = () => z.object({
   authors: z.array(z.string()),
   type: publicationTypeSchema(),
   status: publicationStatusSchema().optional(),
-  venue: localizedText(),
+  /** 不写或留空时只显示年份 */
+  venue: localizedText().optional(),
   details: z.string().optional(),
   doi: doiSchema().optional(),
   /** 不写则用项目的 date */
@@ -277,7 +278,8 @@ export default defineContentConfig({
         date: z.date(),
         type: publicationTypeSchema(),
         status: publicationStatusSchema().optional(),
-        venue: localizedText(),
+        /** 期刊、会议或发布方；不写或留空时只显示年份 */
+        venue: localizedText().optional(),
         /** 卷期页码等，例如 `139, 107217` */
         details: z.string().optional(),
         doi: doiSchema().optional(),

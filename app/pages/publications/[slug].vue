@@ -14,10 +14,7 @@ if (!page.value) {
 const localized = useLocalizedPage(page)
 const hasBody = computed(() => !!localized.value?.body.value.length)
 
-const venueSuffix = computed(() => {
-  const details = page.value?.details ? `, ${page.value.details}` : ''
-  return `${details} · ${getYear(page.value?.date)}`
-})
+const venue = computed(() => lt(page.value?.venue))
 
 useSeoMeta({
   title: () => lt(page.value?.title),
@@ -45,7 +42,7 @@ useSeoMeta({
             <AuthorList :authors="page.authors" />
           </p>
           <p class="mt-1 text-base">
-            <em>{{ lt(page.venue) }}</em>{{ venueSuffix }}
+            <em v-if="venue">{{ venue }}</em>{{ venueSuffix(venue, page.details, getYear(page.date)) }}
           </p>
           <!-- 状态、类型标记一行，资源链接另起一行 -->
           <div class="mt-4 flex flex-wrap items-center gap-1.5">
